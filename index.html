@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protima Basak — Robotics Software Intern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F14;
+    --panel:#121821;
+    --panel-2:#161D28;
+    --line:#232C39;
+    --text:#E7EBEF;
+    --text-dim:#8FA0B3;
+    --text-faint:#57667A;
+    --accent:#FF6A1F;
+    --accent-dim:#8A3E1A;
+    --teal:#2FD4C2;
+    --teal-dim:#155E56;
+  }
+  [data-theme="light"]{
+    --bg:#F6F5F1;
+    --panel:#FFFFFF;
+    --panel-2:#F0EEE8;
+    --line:#DDDAD1;
+    --text:#1B1E22;
+    --text-dim:#565C64;
+    --text-faint:#8B9198;
+    --accent:#D9540F;
+    --accent-dim:#F0B48F;
+    --teal:#0E8C7D;
+    --teal-dim:#BEE8E1;
+  }
+  body{transition:background-color .3s ease, color .3s ease;}
+  [data-theme="light"] .grid-bg{opacity:0.5;}
+  [data-theme="light"] .noise{opacity:0.02;}
+  [data-theme="light"] .btn-primary{color:#FFF7F1;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  .grid-bg{
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:48px 48px;
+    opacity:0.35;
+    z-index:0;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 90%);
+  }
+  .noise{
+    position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.03;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative; z-index:2; max-width:1080px; margin:0 auto; padding:0 32px;}
+
+  /* ---- NAV ---- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(11,15,20,0.85);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:18px; padding-bottom:18px;}
+  .logo{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; letter-spacing:0.5px; display:flex; align-items:center; gap:10px;}
+  .logo .dot{width:8px; height:8px; background:var(--accent); border-radius:1px; box-shadow:0 0 10px var(--accent);}
+  .navlinks{display:flex; gap:32px; font-family:'JetBrains Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:1px;}
+  .navlinks a{color:var(--text-dim); text-decoration:none; transition:color .2s; cursor:pointer;}
+  .navlinks a:hover{color:var(--teal);}
+  .theme-toggle{
+    display:flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border:1px solid var(--line); border-radius:50%;
+    background:var(--panel); cursor:pointer; margin-left:8px; transition:border-color .2s;
+    font-size:15px; line-height:1;
+  }
+  .theme-toggle:hover{border-color:var(--teal);}
+
+  /* ---- HERO ---- */
+  header.hero{padding:100px 0 70px; position:relative;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--teal);
+    letter-spacing:2px; text-transform:uppercase; margin-bottom:22px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:22px; height:1px; background:var(--teal);}
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:clamp(40px, 6.4vw, 76px); line-height:1.02; letter-spacing:-1.5px;
+    max-width:820px;
+  }
+  h1 .accent{color:var(--accent);}
+  .lede{
+    margin-top:26px; max-width:600px; font-size:17px; line-height:1.65; color:var(--text-dim);
+  }
+  .hero-actions{display:flex; gap:14px; margin-top:38px; flex-wrap:wrap;}
+  .btn{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase;
+    padding:13px 22px; border-radius:2px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    transition:all .2s; border:1px solid var(--line); cursor:pointer;
+  }
+  .btn-primary{background:var(--accent); color:#12080280; color:#160B03; font-weight:600; border-color:var(--accent);}
+  .btn-primary:hover{background:#ff7d3a;}
+  .btn-ghost{color:var(--text); border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--teal); color:var(--teal);}
+
+  /* telemetry readout */
+  .telemetry{
+    margin-top:60px; border:1px solid var(--line); background:var(--panel);
+    border-radius:4px; overflow:hidden;
+  }
+  .telemetry-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 18px; border-bottom:1px solid var(--line); background:var(--panel-2);
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); letter-spacing:1px;
+  }
+  .telemetry-head .rec{display:flex; align-items:center; gap:8px; color:var(--teal);}
+  .rec-led{width:6px; height:6px; border-radius:50%; background:var(--teal); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
+  .telemetry-body{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr));
+    font-family:'JetBrains Mono',monospace;
+  }
+  .telemetry-cell{
+    padding:16px 18px; border-right:1px solid var(--line); border-top:1px solid var(--line);
+  }
+  .telemetry-cell:nth-child(-n+6){border-top:none;}
+  .telemetry-label{font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;}
+  .telemetry-val{font-size:16px; color:var(--text); font-weight:500;}
+  .telemetry-val.hl{color:var(--accent);}
+
+  /* ---- SECTION SHARED ---- */
+  section{padding:90px 0; border-top:1px solid var(--line); position:relative;}
+  .sec-head{display:flex; align-items:baseline; gap:16px; margin-bottom:48px;}
+  .sec-num{font-family:'JetBrains Mono',monospace; color:var(--text-faint); font-size:13px;}
+  .sec-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:32px; letter-spacing:-0.5px;}
+  .sec-title span{color:var(--teal);}
+
+  /* ---- ABOUT ---- */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:60px;}
+  .about-grid p{color:var(--text-dim); line-height:1.75; font-size:15.5px; margin-bottom:16px;}
+  .about-grid p strong{color:var(--text); font-weight:600;}
+  .facts{display:flex; flex-direction:column; gap:0; border:1px solid var(--line); border-radius:4px; overflow:hidden; height:fit-content;}
+  .fact{padding:16px 20px; border-bottom:1px solid var(--line); background:var(--panel);}
+  .fact:last-child{border-bottom:none;}
+  .fact-k{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px;}
+  .fact-v{font-size:14.5px; color:var(--text);}
+
+  /* ---- EXPERIENCE TIMELINE ---- */
+  .tl{position:relative; padding-left:32px; border-left:1px solid var(--line);}
+  .tl-item{position:relative; padding-bottom:56px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-dot{
+    position:absolute; left:-37px; top:4px; width:11px; height:11px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--teal);
+  }
+  .tl-item.current .tl-dot{background:var(--teal); box-shadow:0 0 12px var(--teal);}
+  .tl-meta{display:flex; align-items:center; gap:12px; margin-bottom:6px; flex-wrap:wrap;}
+  .tl-role{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px;}
+  .tl-tag{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--teal); border:1px solid var(--teal-dim); padding:3px 8px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px;}
+  .tl-org{font-size:14px; color:var(--text-dim); margin-bottom:14px;}
+  .tl-org b{color:var(--text-dim);}
+  .tl-date{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); margin-left:auto;}
+  .tl-list{list-style:none; display:flex; flex-direction:column; gap:9px;}
+  .tl-list li{
+    font-size:14.5px; line-height:1.6; color:var(--text-dim); padding-left:18px; position:relative;
+  }
+  .tl-list li::before{content:'▸'; position:absolute; left:0; color:var(--accent); font-size:12px; top:2px;}
+  .tl-list li b{color:var(--text); font-weight:500;}
+
+  /* ---- PROJECTS ---- */
+  .proj-filter{display:flex; gap:10px; margin-bottom:36px; flex-wrap:wrap;}
+  .filter-btn{
+    font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;
+    padding:8px 14px; border:1px solid var(--line); border-radius:20px; background:none; color:var(--text-dim);
+    cursor:pointer; transition:all .2s;
+  }
+  .filter-btn.active, .filter-btn:hover{border-color:var(--teal); color:var(--teal);}
+  .proj-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:20px;}
+  .card{
+    border:1px solid var(--line); background:var(--panel); border-radius:6px; padding:26px;
+    transition:border-color .25s, transform .25s; position:relative; overflow:hidden;
+  }
+  .card:hover{border-color:var(--teal-dim); transform:translateY(-3px);}
+  .card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, var(--accent), var(--teal)); transform:scaleX(0); transform-origin:left;
+    transition:transform .3s;
+  }
+  .card:hover::before{transform:scaleX(1);}
+  .card-tag{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;}
+  .card h3{font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:600; margin-bottom:10px; line-height:1.3;}
+  .patent-badge{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:500;
+    color:var(--accent); border:1px solid var(--accent-dim); padding:3px 7px; border-radius:20px;
+    text-transform:uppercase; letter-spacing:0.5px; vertical-align:middle; margin-left:8px;
+  }
+  .patent-note{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--teal);
+    line-height:1.6; margin-bottom:14px; padding:10px 12px; border-left:2px solid var(--teal-dim); background:var(--panel-2);
+  }
+  .card p{font-size:13.5px; color:var(--text-dim); line-height:1.65; margin-bottom:16px;}
+  .stack{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); border:1px solid var(--line); padding:4px 8px; border-radius:3px;}
+
+  /* ---- SKILLS ---- */
+  .skills-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:0; border:1px solid var(--line); border-radius:4px; overflow:hidden;}
+  .skill-block{padding:24px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--panel);}
+  .skill-block:nth-child(3n){border-right:none;}
+  .skill-title{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--teal); text-transform:uppercase; letter-spacing:1px; margin-bottom:14px;}
+  .skill-tags{display:flex; flex-wrap:wrap; gap:7px;}
+  .skill-tags span{font-size:13px; color:var(--text-dim); background:var(--panel-2); border:1px solid var(--line); padding:5px 10px; border-radius:3px;}
+
+  /* ---- EDUCATION / CERTS strip ---- */
+  .edu-row{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:24px; padding:24px 0; border-bottom:1px solid var(--line);}
+  .edu-row:last-child{border-bottom:none;}
+  .edu-l h3{font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:600; margin-bottom:4px;}
+  .edu-l p{font-size:13.5px; color:var(--text-dim);}
+  .edu-r{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint); text-align:right;}
+
+  /* ---- CONTACT ---- */
+  .contact-panel{
+    border:1px solid var(--line); border-radius:8px; padding:60px; text-align:center;
+    background:radial-gradient(circle at 50% 0%, rgba(47,212,194,0.08), transparent 60%), var(--panel);
+  }
+  .contact-panel h2{font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,4vw,42px); font-weight:700; margin-bottom:16px;}
+  .contact-panel p{color:var(--text-dim); max-width:480px; margin:0 auto 32px; font-size:15px; line-height:1.6;}
+  .contact-links{display:flex; gap:16px; justify-content:center; flex-wrap:wrap;}
+
+  footer{padding:36px 0; text-align:center; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); border-top:1px solid var(--line);}
+
+  @media (max-width:820px){
+    .navlinks{display:none;}
+    .about-grid, .proj-grid, .skills-grid{grid-template-columns:1fr;}
+    .skill-block{border-right:none;}
+    .contact-panel{padding:40px 24px;}
+    .telemetry-body{grid-template-columns:repeat(2,1fr);}
+    .telemetry-cell:nth-child(-n+6){border-top:1px solid var(--line);}
+    .telemetry-cell:nth-child(-n+2){border-top:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="noise"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><span class="dot"></span>PROTIMA&nbsp;BASAK</div>
+    <div class="navlinks">
+      <a data-scroll="about">About</a>
+      <a data-scroll="experience">Experience</a>
+      <a data-scroll="projects">Projects</a>
+      <a data-scroll="skills">Skills</a>
+      <a data-scroll="contact">Contact</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark mode">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Robotics Software Engineer</div>
+    <h1>Building the <span class="accent">software</span> that lets robots <span class="accent">see</span> and <span class="accent">act</span>.</h1>
+    <p class="lede">B.Tech in Robotics & Automation graduate focused on robot perception and motion — connecting vision systems, control software, and hardware into working automation pipelines.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" data-scroll="projects">View Projects →</a>
+      <a class="btn btn-ghost" data-scroll="contact">Get in Touch</a>
+    </div>
+
+    <div class="telemetry">
+      <div class="telemetry-head">
+        <span>SYS://ROBOTICS_SOFTWARE_PROFILE.LOG</span>
+        <span class="rec"><span class="rec-led"></span>LIVE</span>
+      </div>
+      <div class="telemetry-body">
+        <div class="telemetry-cell"><div class="telemetry-label">Focus</div><div class="telemetry-val">Perception & Motion</div></div>
+        <div class="telemetry-cell"><div class="telemetry-label">Role</div><div class="telemetry-val">Robotics Software Engineer</div></div>
+        <div class="telemetry-cell"><div class="telemetry-label">Core Language</div><div class="telemetry-val hl">Python</div></div>
+        <div class="telemetry-cell"><div class="telemetry-label">Simulation</div><div class="telemetry-val hl">RoboDK / ROS</div></div>
+        <div class="telemetry-cell"><div class="telemetry-label">Vision</div><div class="telemetry-val hl">OpenCV / CV Pipelines</div></div>
+        <div class="telemetry-cell"><div class="telemetry-label">Domain</div><div class="telemetry-val">Industrial Automation</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">About <span>//</span> Who I Am</h2></div>
+    <div class="about-grid">
+      <div>
+        <p>I'm a <strong>B.Tech Robotics & Automation</strong> graduate from Symbiosis Institute of Technology, Pune, having recently completed a six-month internship as a <strong>Robotics Software Intern</strong>, where I built the software layer that connects perception, planning, and motion in real automation systems.</p>
+        <p>My work centers on getting robots to reliably sense and act — integrating machine vision with robot control, writing motion logic that's safe and efficient, and closing the loop between what a sensor detects and what an arm does about it. I've done this both on physical hardware and in simulation.</p>
+        <p>I also enjoy exploring the applied-AI side of robotics — object detection, depth and pose estimation, and increasingly, vision-language models — as tools for solving perception problems more flexibly.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><div class="fact-k">Based In</div><div class="fact-v">Pune, Maharashtra, India</div></div>
+        <div class="fact"><div class="fact-k">Status</div><div class="fact-v">Open to Full-Time Opportunities</div></div>
+        <div class="fact"><div class="fact-k">Education</div><div class="fact-v">B.Tech Robotics & Automation, SIT Pune (2022–26)</div></div>
+        <div class="fact"><div class="fact-k">Core Stack</div><div class="fact-v">Python · ROS/ROS2 · OpenCV · RoboDK</div></div>
+        <div class="fact"><div class="fact-k">Patent Filed</div><div class="fact-v">Railway Track Crack Detection (Deep Learning)</div></div>
+        <div class="fact"><div class="fact-k">Email</div><div class="fact-v">protimasbasak@gmail.com</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Experience <span>//</span> On The Floor</h2></div>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-meta">
+          <span class="tl-role">Robotics Software Intern</span>
+          <span class="tl-date">Jan 2026 – Jul 2026</span>
+        </div>
+        <div class="tl-org">Sakar Robotics Pvt. Ltd., Pune</div>
+        <ul class="tl-list">
+          <li>Built a <b>vision-guided pick-and-place system</b> that integrates a machine-vision system with a robotic arm for component detection, localization and handling.</li>
+          <li>Developed <b>camera-to-robot calibration</b> routines and network communication logic to translate vision-system detections into accurate robot targets.</li>
+          <li>Improved robot <b>cycle time and reliability</b> by tuning motion sequencing, speed/acceleration profiles, and diagnosing hardware-level handling issues.</li>
+          <li>Built a <b>dual-gripper simulation</b> in RoboDK for sequential, orientation-specific component placement.</li>
+          <li>Implemented a <b>6DoF pose estimation pipeline</b> and trained object detection models on custom datasets.</li>
+          <li>Developed a multi-approach <b>surface defect detection</b> system, comparing classical computer vision against vision-language model based inspection.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-meta">
+          <span class="tl-role">Engineering Intern</span>
+          <span class="tl-date">Jun 2025 – Aug 2025</span>
+        </div>
+        <div class="tl-org">Honeywell Automation</div>
+        <ul class="tl-list">
+          <li>Built an <b>AI-powered internal chatbot</b> with an LLM API for company-specific query resolution, including a FAQ-priority system and fallback handling.</li>
+          <li>Documented system architecture and presented findings to internal stakeholders.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Projects <span>//</span> Build Log</h2></div>
+    <div class="proj-filter">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="intern">Internship</button>
+      <button class="filter-btn" data-filter="college">College</button>
+    </div>
+    <div class="proj-grid" id="projGrid">
+
+      <div class="card" data-cat="intern">
+        <div class="card-tag">Internship · 2026</div>
+        <h3>Vision-Guided Pick-and-Place Automation</h3>
+        <p>End-to-end industrial pipeline: machine-vision detection → camera-robot calibration → robot motion planning → gripper handling with retry/validation logic.</p>
+        <div class="stack"><span class="chip">Machine Vision</span><span class="chip">Robot SDK</span><span class="chip">Socket Comms</span></div>
+      </div>
+
+      <div class="card" data-cat="intern">
+        <div class="card-tag">Internship · 2026</div>
+        <h3>Dual-Gripper Robot Simulation</h3>
+        <p>Sequential, orientation-specific pick-and-place of dual components in simulation, with custom pose generation and inverse-kinematics-based target solving.</p>
+        <div class="stack"><span class="chip">RoboDK</span><span class="chip">Python API</span><span class="chip">IK Solving</span></div>
+      </div>
+
+      <div class="card" data-cat="intern">
+        <div class="card-tag">Internship · 2026</div>
+        <h3>6DoF Pose Estimation Pipeline</h3>
+        <p>GPU-accelerated pose estimation for industrial components using RGB-D input and 3D mesh models, built toward future robotic grasping integration.</p>
+        <div class="stack"><span class="chip">Pose Estimation</span><span class="chip">PyTorch</span><span class="chip">CUDA</span></div>
+      </div>
+
+      <div class="card" data-cat="intern">
+        <div class="card-tag">Internship · 2026</div>
+        <h3>Surface Defect Detection</h3>
+        <p>Compared a classical computer-vision pipeline against vision-language model based detection, benchmarked against an object-detection baseline.</p>
+        <div class="stack"><span class="chip">Classical CV</span><span class="chip">VLMs</span><span class="chip">Object Detection</span></div>
+      </div>
+
+      <div class="card" data-cat="college">
+        <div class="card-tag">College Project · 2025</div>
+        <h3>AI-Based Rail Track Crack Detection <span class="patent-badge">Patent Filed</span></h3>
+        <p>Real-time crack detection using Raspberry Pi and stereo cameras, logging GPS-tagged crack locations with timestamps through a custom GUI.</p>
+        <p class="patent-note">Patent No. 202521121451 — "Computer-Implemented System and Method for Automated Railway Track Crack Detection Using Deep Learning"</p>
+        <div class="stack"><span class="chip">Raspberry Pi</span><span class="chip">Stereo Vision</span><span class="chip">GPS</span></div>
+      </div>
+
+      <div class="card" data-cat="college">
+        <div class="card-tag">College Project · 2024</div>
+        <h3>Smart Glasses for the Visually Impaired</h3>
+        <p>Object-awareness prototype using MiDaS monocular depth estimation to detect objects and estimate relative distance from a live camera feed.</p>
+        <div class="stack"><span class="chip">MiDaS</span><span class="chip">Depth Estimation</span></div>
+      </div>
+
+      <div class="card" data-cat="college">
+        <div class="card-tag">College Project · 2024</div>
+        <h3>Rocker-Bogie Stair-Climbing Robot</h3>
+        <p>All-terrain rover mechanism for stairs and uneven ground; motor control on Arduino with kinematics validated on mock terrain.</p>
+        <div class="stack"><span class="chip">Arduino</span><span class="chip">Kinematics</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Skills <span>//</span> Toolset</h2></div>
+    <div class="skills-grid">
+      <div class="skill-block">
+        <div class="skill-title">Robotics & Automation</div>
+        <div class="skill-tags"><span>xArm UF850</span><span>RoboDK</span><span>ROS / ROS2</span><span>Webots</span><span>Kinematics</span><span>Gripper Control</span></div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-title">Machine Vision</div>
+        <div class="skill-tags"><span>SICK PLOC2D</span><span>Camera Calibration</span><span>FoundationPose</span><span>Stereo Vision</span><span>MiDaS</span></div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-title">AI / Computer Vision</div>
+        <div class="skill-tags"><span>YOLOv8</span><span>OpenCV</span><span>PyTorch</span><span>CLIP / VLMs</span><span>CUDA</span></div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-title">Languages</div>
+        <div class="skill-tags"><span>Python</span><span>C</span><span>Java</span></div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-title">Embedded & Hardware</div>
+        <div class="skill-tags"><span>Arduino</span><span>Raspberry Pi</span><span>Sensor Integration</span></div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-title">Tools & Platforms</div>
+        <div class="skill-tags"><span>Linux (Ubuntu)</span><span>Git</span><span>MATLAB / Simulink</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Education <span>//</span> Foundations</h2></div>
+    <div class="edu-row">
+      <div class="edu-l">
+        <h3>Symbiosis Institute of Technology, Pune</h3>
+        <p>B.Tech, Robotics & Automation</p>
+      </div>
+      <div class="edu-r">2022 – 2026</div>
+    </div>
+    <div class="edu-row">
+      <div class="edu-l">
+        <h3>Certifications & Coursework</h3>
+        <p>Machine Learning & Computer Vision · Robotics & Industrial Automation · MATLAB & Simulink · Python Programming</p>
+      </div>
+      <div class="edu-r">Ongoing</div>
+    </div>
+    <div class="edu-row">
+      <div class="edu-l">
+        <h3>Patent Filed <span class="patent-badge">202521121451</span></h3>
+        <p>Computer-Implemented System and Method for Automated Railway Track Crack Detection Using Deep Learning</p>
+      </div>
+      <div class="edu-r">2026</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-panel">
+      <h2>Let's build something that moves.</h2>
+      <p>Open to robotics software, machine vision, and industrial automation roles. Reach out if there's a fit.</p>
+      <div class="contact-links">
+        <a class="btn btn-primary" href="mailto:protimasbasak@gmail.com">Email Me</a>
+        <a class="btn btn-ghost" href="https://linkedin.com/in/protima-basak-76661a318" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 Protima Basak — Built with precision, calibrated by hand.</div>
+</footer>
+
+<script>
+  // Smooth scroll for internal nav (avoids href="#" being intercepted as external navigation)
+  document.querySelectorAll('[data-scroll]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(el.dataset.scroll);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Theme toggle (in-memory only, defaults to dark)
+  const themeBtn = document.getElementById('themeToggle');
+  let currentTheme = 'dark';
+  themeBtn.addEventListener('click', () => {
+    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    if (currentTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeBtn.textContent = '☀️';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = '🌙';
+    }
+  });
+
+  const buttons = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.card');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      cards.forEach(c => {
+        c.style.display = (f === 'all' || c.dataset.cat === f) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
